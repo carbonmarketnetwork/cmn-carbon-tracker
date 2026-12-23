@@ -1,0 +1,42 @@
+name: Auto-Sync VROD Carbon Market Data
+
+on:
+  schedule:
+    # Runs every Monday at 03:00 UTC (zero cost on GitHub Actions free tier)
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Fetch latest UC Berkeley VROD & rebuild JSON
+        env:
+          FORCE_DOWNLOAD: '1'
+        run: node scripts/build-data.mjs
+
+      - name: Commit & push if data changed
+        run: |
+          if [ -n "$(git status --porcelain web/data data/vrod-version.txt)" ]; then
+            git config user.name "CMN Carbon Tracker Bot"
+            git config user.email "bot@carbonmarketnetwork.com"
+            git add web/data data/vrod-version.txt
+            git commit -m "chore(data): auto-sync latest VROD dataset $(cat data/vrod-version.txt | head -n 1)"
+            git push
+          else
+            echo "No new data changes."
+          fi

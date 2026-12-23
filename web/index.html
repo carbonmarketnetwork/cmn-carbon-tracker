@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CMN Carbon Tracker | Global Carbon Market Intelligence</title>
+<meta name="description" content="Explore 12,015+ global carbon credit projects across Verra, Gold Standard, ACR, CAR, ART TREES, and Isometric. Compare countries, registries, verifiers, and developers." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<style>
+  :root {
+    --cmn-gold: #ffcd05;
+    --cmn-gold-hover: #f0be00;
+    --cmn-ink: #0a0500;
+    --bg: #f5f8f6;
+    --surface: #ffffff;
+    --surface-alt: #eef3f0;
+    --border: #dfe7e2;
+    --text: #111827;
+    --text-muted: #526059;
+    --text-soft: #6f7d76;
+    --shadow: 0 1px 3px rgba(10,5,0,0.05), 0 8px 24px rgba(10,5,0,0.04);
+    --green: #0f766e;
+    --blue: #2563eb;
+    --amber: #d97706;
+    --purple: #7c3aed;
+    --rose: #e11d48;
+    --teal: #0d9488;
+    --radius: 14px;
+  }
+  [data-theme="dark"] {
+    --bg: #0c110f;
+    --surface: #141c19;
+    --surface-alt: #1b2622;
+    --border: #25332d;
+    --text: #f3f6f4;
+    --text-muted: #a6b4ad;
+    --text-soft: #7f9088;
+    --shadow: 0 2px 10px rgba(0,0,0,0.35);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg); color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  a { color: inherit; }
+
+  /* Top Command Header */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 40;
+  }
+  .topbar-inner {
+    max-width: 1380px; margin: 0 auto; padding: 12px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 12px; text-decoration: none;
+  }
+  .brand-mark {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--cmn-gold); color: var(--cmn-ink);
+    font-weight: 800; font-size: 13px; letter-spacing: -0.02em;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .brand-title { font-weight: 800; font-size: 16.5px; letter-spacing: -0.02em; line-height: 1.15; }
+  .brand-sub { font-size: 11.5px; color: var(--text-muted); font-weight: 500; }
+  .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .pill-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 11px; border-radius: 999px;
+    background: var(--surface-alt); border: 1px solid var(--border);
+    font-size: 12px; font-weight: 600; color: var(--text-muted);
+  }
+  .pill-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; }
+  .icon-btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    transition: all 0.15s ease;
+  }
+  .icon-btn:hover { border-color: var(--cmn-gold); background: var(--surface-alt); }
+  .btn-gold {
+    background: var(--cmn-gold); color: var(--cmn-ink); border: 1px solid transparent;
+    padding: 7px 15px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-gold:hover { background: var(--cmn-gold-hover); }
+
+  /* Horizontal Tab Nav */
+  .tabs-wrap {
+    max-width: 1380px; margin: 0 auto; padding: 0 20px;
+    display: flex; align-items: center; gap: 4px; overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs-wrap::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    border: none; background: transparent; color: var(--text-muted);
+    padding: 12px 16px; font-size: 13.5px; font-weight: 600;
+    cursor: pointer; position: relative; white-space: nowrap;
+    border-bottom: 2.5px solid transparent; transition: color 0.15s ease;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--text); border-bottom-color: var(--cmn-gold); }
+
+  /* Main Container */
+  .container { max-width: 1380px; margin: 0 auto; padding: 22px 20px 60px; }
+  .view { display: none; }
+  .view.active { display: block; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Filter Strip */
+  .filter-bar {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 12px 16px; margin-bottom: 18px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    box-shadow: var(--shadow);
+  }
+  .reg-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .reg-pill {
+    border: 1px solid var(--border); background: var(--surface-alt); color: var(--text-muted);
+    padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s ease;
+  }
+  .reg-pill:hover { color: var(--text); border-color: var(--text-soft); }
+  .reg-pill.active {
+    background: var(--cmn-gold); color: var(--cmn-ink); border-color: var(--cmn-gold);
+  }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px;
+  }
+  @media (max-width: 1180px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow);
+    position: relative; overflow: hidden;
+  }
+  .kpi::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--cmn-gold); opacity: 0.7;
+  }
+  .kpi-label { font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-soft); margin-bottom: 6px; }
+  .kpi-val { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+  .kpi-sub { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+
+  /* Cards & Grids */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+  .grid-65-35 { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; margin-bottom: 16px; }
+  @media (max-width: 1024px) { .grid-2, .grid-65-35 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow);
+  }
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-bottom: 14px; flex-wrap: wrap;
+  }
+  .card-title { font-size: 15.5px; font-weight: 700; margin: 0; letter-spacing: -0.01em; }
+  .card-sub { font-size: 12px; color: var(--text-muted); margin: 2px 0 0; }
+  .chart { width: 100%; height: 340px; }
+  .chart-tall { width: 100%; height: 420px; }
+  .chart-sm { width: 100%; height: 260px; }
+
+  /* Controls & Inputs */
+  .ctrl-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .input, .select {
+    background: var(--surface-alt); border: 1px solid var(--border); color: var(--text);
+    padding: 8px 12px; border-radius: 10px; font-size: 13px; font-family: inherit;
+    outline: none; transition: border-color 0.15s ease;
+  }
+  .input:focus, .select:focus { border-color: var(--cmn-gold); }
+  .input-search { min-width: 240px; flex: 1; }
+  .chip-toggle {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text-muted);
+    padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .chip-toggle.active { background: var(--cmn-ink); color: var(--cmn-gold); border-color: var(--cmn-ink); }
+  [data-theme="dark"] .chip-toggle.active { background: var(--cmn-gold); color: var(--cmn-ink); border-color: var(--cmn-gold); }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th {
+    text-align: left; background: var(--surface-alt); color: var(--text-muted);
+    font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.03em;
+    padding: 11px 12px; border-bottom: 1px solid var(--border); white-space: nowrap;
+    cursor: pointer; user-select: none;
+  }
+  thead th:hover { color: var(--text); }
+  thead th.num, tbody td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background 0.12s ease; cursor: pointer; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--surface-alt); }
+  tbody td { padding: 11px 12px; vertical-align: middle; }
+  .proj-name { font-weight: 600; max-width: 300px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .reg-tag {
+    display: inline-block; padding: 3px 8px; border-radius: 6px;
+    font-size: 11px; font-weight: 700; white-space: nowrap;
+  }
+  .reg-Verra { background: #dbeafe; color: #1e40af; }
+  .reg-Gold { background: #fef3c7; color: #92400e; }
+  .reg-ACR { background: #dcfce7; color: #166534; }
+  .reg-CAR { background: #f3e8ff; color: #6b21a8; }
+  .reg-Isometric { background: #cffafe; color: #155e75; }
+  .reg-ART { background: #ffe4e6; color: #9f1239; }
+  [data-theme="dark"] .reg-Verra { background: #1e3a8a55; color: #93c5fd; }
+  [data-theme="dark"] .reg-Gold { background: #78350f66; color: #fcd34d; }
+  [data-theme="dark"] .reg-ACR { background: #14532d66; color: #86efac; }
+  [data-theme="dark"] .reg-CAR { background: #581c8766; color: #d8b4fe; }
+  [data-theme="dark"] .reg-Isometric { background: #164e6366; color: #67e8f9; }
+  [data-theme="dark"] .reg-ART { background: #88133766; color: #fda4af; }
+
+  .ret-bar-wrap { display: flex; align-items: center; gap: 6px; justify-content: flex-end; }
+  .ret-mini { width: 46px; height: 6px; background: var(--surface-alt); border-radius: 99px; overflow: hidden; }
+  .ret-mini > i { display: block; height: 100%; background: var(--cmn-gold); }
+
+  /* Pagination */
+  .pager {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-top: 14px; font-size: 13px; color: var(--text-muted); flex-wrap: wrap;
+  }
+
+  /* Slide-over Drawer */
+  .drawer-backdrop {
+    position: fixed; inset: 0; background: rgba(10,5,0,0.45);
+    z-index: 90; opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+  }
+  .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+  .drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; width: min(560px, 100%);
+    background: var(--surface); border-left: 1px solid var(--border);
+    z-index: 100; transform: translateX(100%); transition: transform 0.22s ease;
+    display: flex; flex-direction: column; box-shadow: -10px 0 40px rgba(0,0,0,0.18);
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer-head {
+    padding: 18px 22px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  }
+  .drawer-body { padding: 20px 22px; overflow-y: auto; flex: 1; }
+  .drawer-kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 14px 0 18px; }
+  .d-kpi { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .d-meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; font-size: 13px; margin: 14px 0; }
+  .d-meta-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-soft); font-weight: 600; }
+
+  /* Country Rank List */
+  .rank-list { display: flex; flex-direction: column; gap: 10px; max-height: 390px; overflow-y: auto; padding-right: 4px; }
+  .rank-row { cursor: pointer; padding: 6px 8px; border-radius: 8px; transition: background 0.12s; }
+  .rank-row:hover { background: var(--surface-alt); }
+  .rank-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+  .rank-track { height: 7px; border-radius: 99px; background: var(--surface-alt); overflow: hidden; }
+  .rank-fill { height: 100%; background: var(--cmn-gold); border-radius: 99px; }
+
+  /* Compare Cards */
+  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  @media (max-width: 768px) { .compare-grid { grid-template-columns: 1fr; } }
+  .cmp-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); }
+  .cmp-stat { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+  .cmp-stat:last-child { border-bottom: none; }
+
+  /* Loading */
+  .loader {
+    position: fixed; inset: 0; background: var(--bg); z-index: 200;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  }
+  .spinner {
+    width: 38px; height: 38px; border-radius: 50%;
+    border: 3.5px solid var(--border); border-top-color: var(--cmn-gold);
+    animation: spin 0.75s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div class="loader" id="loader">
+  <div class="spinner"></div>
+  <div style="font-weight:700;font-size:15px;">Loading CMN Carbon Tracker&hellip;</div>
+  <div style="font-size:12.5px;color:var(--text-muted);" id="loader-sub">Fetching 12,015 global carbon projects</div>
+</div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="https://carbonmarketnetwork.com/" target="_top">
+      <div class="brand-mark">CMN</div>
+      <div>
+        <div class="brand-title">Carbon Tracker</div>
+        <div class="brand-sub">Global Carbon Market Intelligence</div>
+      </div>
+    </a>
+    <div class="topbar-right">
+      <span class="pill-badge" id="meta-badge"><span class="pill-dot"></span><span>Loading&hellip;</span></span>
+      <button class="icon-btn" id="theme-toggle" type="button" title="Toggle Dark Mode">Dark mode</button>
+      <a class="icon-btn" href="https://carbonmarketnetwork.com/" target="_top">&larr; Back to CMN</a>
+    </div>
+  </div>
+  <nav class="tabs-wrap" role="tablist">
+    <button class="tab-btn active" data-tab="overview">Overview</button>
+    <button class="tab-btn" data-tab="projects">Projects Explorer</button>
+    <button class="tab-btn" data-tab="compare">Compare</button>
+    <button class="tab-btn" data-tab="leaderboards">Leaderboards</button>
+    <button class="tab-btn" data-tab="methodology">Data &amp; Guides</button>
+  </nav>
+</header>
+
+<main class="container">
+
+  <!-- ============ OVERVIEW ============ -->
+  <section class="view active" id="view-overview">
+    <div class="filter-bar">
+      <div class="reg-pills" id="ov-reg-pills"></div>
+      <div style="font-size:12.5px;color:var(--text-muted);" id="ov-filter-summary">Showing all 6 registries</div>
+    </div>
+
+    <div class="kpi-grid" id="ov-kpis"></div>
+
+    <div class="grid-65-35">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Global Carbon Credit Supply</h2>
+            <p class="card-sub">Click any country on the map or search to explore</p>
+          </div>
+          <select class="select" id="map-country-jump" aria-label="Jump to country">
+            <option value="">Jump to country&hellip;</option>
+          </select>
+        </div>
+        <div id="chart-map" class="chart-tall"></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Top Countries by Credits Issued</h2>
+            <p class="card-sub">Click any country to filter Projects Explorer</p>
+          </div>
+        </div>
+        <div class="rank-list" id="ov-countries"></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Annual Issuance vs. Retirement</h2>
+            <p class="card-sub">Credits issued by vintage year &amp; retired by year (1996&ndash;2026)</p>
+          </div>
+        </div>
+        <div id="chart-trend" class="chart"></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Registry Market Share</h2>
+            <p class="card-sub">Total issued credits across 6 major registries</p>
+          </div>
+        </div>
+        <div id="chart-reg" class="chart"></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Credits by Sector (Scope)</h2>
+            <p class="card-sub">Breakdown across carbon project categories</p>
+          </div>
+        </div>
+        <div id="chart-scope" class="chart-sm"></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Reduction vs. Removal Supply</h2>
+            <p class="card-sub">Share of issued credits by climate impact type</p>
+          </div>
+        </div>
+        <div id="chart-rr" class="chart-sm"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PROJECTS EXPLORER ============ -->
+  <section class="view" id="view-projects">
+    <div class="filter-bar" style="flex-direction:column;align-items:stretch;gap:10px;">
+      <div class="ctrl-row">
+        <input class="input input-search" id="p-search" type="search" placeholder="Search project ID, name, developer, verifier, methodology&hellip;" />
+        <select class="select" id="p-reg"><option value="">All Registries</option></select>
+        <select class="select" id="p-country"><option value="">All Countries</option></select>
+        <select class="select" id="p-scope"><option value="">All Sectors</option></select>
+        <select class="select" id="p-rr">
+          <option value="">Reduction &amp; Removal</option>
+          <option value="Removal">Removal Only</option>
+          <option value="Reduction">Reduction Only</option>
+        </select>
+        <select class="select" id="p-status"><option value="">All Statuses</option></select>
+      </div>
+      <div class="ctrl-row" style="justify-content:space-between;">
+        <div class="ctrl-row">
+          <button class="chip-toggle" id="chip-corsia" type="button">CORSIA Eligible</button>
+          <button class="chip-toggle" id="chip-arb" type="button">ARB / WA Compliance</button>
+          <button class="icon-btn" id="p-reset" type="button">Reset Filters</button>
+        </div>
+        <div class="ctrl-row">
+          <span id="p-count" style="font-size:12.5px;color:var(--text-muted);font-weight:600;">0 projects</span>
+          <button class="btn-gold" id="p-export" type="button">&darr; Export CSV</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="padding:14px;">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-sort="reg">Registry</th>
+              <th data-sort="id">ID</th>
+              <th data-sort="name">Project Name</th>
+              <th data-sort="country">Country</th>
+              <th data-sort="type">Type</th>
+              <th data-sort="rr">Impact</th>
+              <th class="num" data-sort="issued">Issued</th>
+              <th class="num" data-sort="retired">Retired</th>
+              <th class="num" data-sort="remaining">Remaining</th>
+              <th class="num" data-sort="retRate">Ret. %</th>
+            </tr>
+          </thead>
+          <tbody id="p-tbody"></tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <div id="p-page-info"></div>
+        <div class="ctrl-row">
+          <button class="icon-btn" id="p-prev" type="button">&larr; Prev</button>
+          <button class="icon-btn" id="p-next" type="button">Next &rarr;</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ COMPARE ============ -->
+  <section class="view" id="view-compare">
+    <div class="filter-bar">
+      <div class="ctrl-row">
+        <select class="select" id="cmp-mode">
+          <option value="country">Compare 2 Countries</option>
+          <option value="registry">Compare 2 Registries</option>
+        </select>
+        <select class="select" id="cmp-a"></select>
+        <span style="font-weight:700;color:var(--text-muted);">vs.</span>
+        <select class="select" id="cmp-b"></select>
+      </div>
+      <div style="font-size:12.5px;color:var(--text-muted);">Side-by-side volume, retirement rate, and annual trend</div>
+    </div>
+
+    <div class="compare-grid" id="cmp-cards"></div>
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Annual Issuance Trend Comparison</h2>
+          <p class="card-sub">Credits issued by vintage year</p>
+        </div>
+      </div>
+      <div id="chart-compare" class="chart"></div>
+    </div>
+  </section>
+
+  <!-- ============ LEADERBOARDS ============ -->
+  <section class="view" id="view-leaderboards">
+    <div class="filter-bar">
+      <div class="reg-pills">
+        <button class="reg-pill active" id="lb-dev-btn" type="button">Top Project Developers</button>
+        <button class="reg-pill" id="lb-ver-btn" type="button">Top Verifiers (VVBs)</button>
+      </div>
+      <input class="input" id="lb-search" type="search" placeholder="Search organization&hellip;" style="min-width:220px;" />
+    </div>
+    <div class="card" style="padding:14px;">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Organization</th>
+              <th class="num">Projects</th>
+              <th class="num">Credits Issued</th>
+              <th class="num">Credits Retired</th>
+              <th class="num">Remaining</th>
+              <th class="num">Ret. %</th>
+            </tr>
+          </thead>
+          <tbody id="lb-tbody"></tbody>
+        </table>
+      </div>
+      <div style="font-size:12px;color:var(--text-muted);margin-top:10px;">Click any organization to view its projects inside the Projects Explorer.</div>
+    </div>
+  </section>
+
+  <!-- ============ METHODOLOGY & GUIDES ============ -->
+  <section class="view" id="view-methodology">
+    <div class="grid-2">
+      <div class="card">
+        <h2 class="card-title" style="margin-bottom:10px;">About CMN Carbon Tracker &amp; Data Sources</h2>
+        <p style="font-size:14px;line-height:1.65;color:var(--text-muted);margin-top:0;">
+          The <strong>CMN Carbon Tracker</strong> is a free, open-data intelligence dashboard maintained by <a href="https://carbonmarketnetwork.com/" target="_top" style="font-weight:600;text-decoration:underline;">Carbon Market Network</a>. It tracks global voluntary and compliance-linked carbon offset projects across <strong>6 major registries</strong>: Verra (VCS), Gold Standard, Climate Action Reserve (CAR), ACR, ART TREES, and Isometric.
+        </p>
+        <ul style="font-size:13.5px;line-height:1.8;color:var(--text-muted);padding-left:20px;">
+          <li><strong>Primary Dataset:</strong> <a href="https://gspp.berkeley.edu/berkeley-carbon-trading-project/offsets-database" target="_blank" rel="noopener noreferrer">UC Berkeley Carbon Trading Project — Voluntary Registry Offsets Database (VROD)</a></li>
+          <li><strong>Macro Emissions:</strong> <a href="https://data.worldbank.org/" target="_blank" rel="noopener noreferrer">World Bank Open Data API</a> (pre-synced during build to eliminate browser errors)</li>
+          <li><strong>Update Pipeline:</strong> Automated weekly GitHub Actions workflow checks UC Berkeley for new VROD releases and refreshes the tracker JSON automatically.</li>
+          <li><strong>Important Notes:</strong> Retirement rates represent lifetime cumulative totals. Some registries (such as ACR and CAR) report partial project-level retirements or buffer-pool adjustments in raw source sheets.</li>
+        </ul>
+        <p id="meth-meta" style="font-size:12.5px;color:var(--text-soft);margin-top:14px;border-top:1px solid var(--border);padding-top:12px;"></p>
+      </div>
+      <div class="card">
+        <h2 class="card-title" style="margin-bottom:10px;">Explore Related CMN Guides &amp; Directories</h2>
+        <p style="font-size:14px;line-height:1.6;color:var(--text-muted);margin-top:0;">Go deeper with our curated directories and practical carbon market guides:</p>
+        <ul style="font-size:14px;line-height:2.1;padding-left:20px;">
+          <li><a href="https://carbonmarketnetwork.com/blog/best-carbon-credit-registries/" target="_top"><strong>Best Carbon Credit Registries in 2027</strong></a></li>
+          <li><a href="https://carbonmarketnetwork.com/blog/top-carbon-credit-verification-companies-in-the-world/" target="_top"><strong>Top Carbon Credit Verification Companies (2027)</strong></a></li>
+          <li><a href="https://carbonmarketnetwork.com/blog/top-carbon-project-developers/" target="_top"><strong>Top 12 Carbon Project Developers in the World (2027)</strong></a></li>
+          <li><a href="https://carbonmarketnetwork.com/category/carbon-removal/" target="_top">Carbon Removal Directory</a></li>
+          <li><a href="https://carbonmarketnetwork.com/category/dmrv-monitoring/" target="_top">dMRV &amp; Monitoring Directory</a></li>
+          <li><a href="https://carbonmarketnetwork.com/category/procurement-marketplaces/" target="_top">Procurement &amp; Marketplaces Directory</a></li>
+          <li><a href="https://carbonmarketnetwork.com/carbon-unit-converter/" target="_top">Free Carbon Unit Converter</a></li>
+          <li><a href="https://carbonmarketnetwork.com/editorial-policy/" target="_top">CMN Editorial Policy</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Slide-over Project Detail Drawer -->
+<div class="drawer-backdrop" id="drawer-backdrop"></div>
+<aside class="drawer" id="drawer" aria-label="Project details">
+  <div class="drawer-head">
+    <div style="min-width:0;">
+      <div id="d-badges" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;"></div>
+      <h2 id="d-title" style="margin:0;font-size:18px;line-height:1.3;"></h2>
+      <div id="d-sub" style="font-size:12.5px;color:var(--text-muted);margin-top:4px;"></div>
+    </div>
+    <button class="icon-btn" id="drawer-close" type="button">&times; Close</button>
+  </div>
+  <div class="drawer-body" id="drawer-body"></div>
+</aside>
+
+<script>
+(function() {
+  const DATA_BASE = "./data/";
+  const REG_COLORS = {
+    "Verra": "#2563eb",
+    "Gold Standard": "#d97706",
+    "ACR": "#16a34a",
+    "CAR": "#7c3aed",
+    "Isometric": "#0891b2",
+    "ART TREES": "#e11d48",
+    "Other": "#64748b",
+  };
+  const COUNTRY_ALIASES = {
+    "United States": "United States of America",
+    "Tanzania": "United Republic of Tanzania",
+    "DR Congo": "Democratic Republic of the Congo",
+    "Democratic Republic of the Congo": "Dem. Rep. Congo",
+    "Congo": "Republic of the Congo",
+    "Ivory Coast": "Côte d'Ivoire",
+    "Czechia": "Czech Republic",
+    "Viet Nam": "Vietnam",
+    "Türkiye": "Turkey",
+    "South Korea": "Korea",
+    "North Korea": "Dem. Rep. Korea",
+    "Laos": "Lao PDR",
+    "Bolivia": "Bolivia",
+    "Russia": "Russia",
+  };
+
+  const state = {
+    meta: null, lb: null, projects: [],
+    ovReg: "All",
+    tab: "overview",
+    sortKey: "issued", sortDir: -1,
+    page: 1, pageSize: 50,
+    lbMode: "developers",
+    corsia: false, arb: false,
+    charts: {},
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const fmt = (n) => {
+    if (!Number.isFinite(n)) return "0";
+    if (n >= 1e9) return (n / 1e9).toFixed(2) + "B";
+    if (n >= 1e6) return (n / 1e6).toFixed(n >= 1e7 ? 1 : 2) + "M";
+    if (n >= 1e3) return (n / 1e3).toFixed(n >= 1e4 ? 0 : 1) + "K";
+    return n.toLocaleString("en-US");
+  };
+  const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const isDark = () => document.documentElement.getAttribute("data-theme") === "dark";
+  const chartTextColor = () => (isDark() ? "#c7d4cd" : "#374151");
+  const chartGridColor = () => (isDark() ? "#25332d" : "#e5ece8");
+  const regClass = (r) => "reg-" + (r.startsWith("Gold") ? "Gold" : r.startsWith("ART") ? "ART" : r);
+
+  function getChart(id) {
+    if (state.charts[id]) return state.charts[id];
+    const el = $(id);
+    if (!el) return null;
+    const c = echarts.init(el);
+    state.charts[id] = c;
+    return c;
+  }
+
+  function resizeAllCharts() {
+    Object.values(state.charts).forEach((c) => { try { c.resize(); } catch {} });
+  }
+  window.addEventListener("resize", resizeAllCharts);
+
+  // Theme toggle
+  $("theme-toggle").addEventListener("click", () => {
+    const next = isDark() ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    $("theme-toggle").textContent = next === "dark" ? "Light mode" : "Dark mode";
+    renderOverview();
+    if (state.tab === "compare") renderCompare();
+  });
+
+  // Tab switching
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+  function switchTab(tab) {
+    state.tab = tab;
+    document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+    document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + tab));
+    setTimeout(() => {
+      if (tab === "overview") renderOverview();
+      if (tab === "projects") renderProjects();
+      if (tab === "compare") renderCompare();
+      if (tab === "leaderboards") renderLeaderboards();
+      resizeAllCharts();
+    }, 30);
+  }
+
+  function pField(p, key) {
+    const d = state.meta.dicts;
+    switch (key) {
+      case "id": return p[0];
+      case "name": return p[1];
+      case "reg": return d.reg[p[2]];
+      case "status": return d.status[p[3]];
+      case "scope": return d.scope[p[4]];
+      case "type": return d.type[p[5]];
+      case "rr": return d.rr[p[6]];
+      case "region": return d.region[p[7]];
+      case "country": return d.country[p[8]];
+      case "dev": return d.dev[p[9]];
+      case "ver": return d.ver[p[10]];
+      case "meth": return d.meth[p[11]];
+      case "issued": return p[12];
+      case "retired": return p[13];
+      case "remaining": return p[14];
+      case "buffer": return p[15];
+      case "revCov": return p[16];
+      case "revUncov": return p[17];
+      case "firstVintage": return p[18];
+      case "flags": return p[19];
+      case "regDate": return p[20];
+      case "url": return p[21];
+      case "vintages": return p[22];
+      case "retRate": return p[12] > 0 ? (p[13] / p[12]) * 100 : 0;
+      default: return "";
+    }
+  }
+
+  // ============ OVERVIEW ============
+  function renderOverview() {
+    const { meta, lb } = state;
+    const regFilter = state.ovReg;
+    const regs = ["All", ...lb.registries.map((r) => r.name)];
+
+    $("ov-reg-pills").innerHTML = regs
+      .map((r) => `<button class="reg-pill ${r === regFilter ? "active" : ""}" data-reg="${esc(r)}">${esc(r)}</button>`)
+      .join("");
+    $("ov-reg-pills").querySelectorAll(".reg-pill").forEach((b) => {
+      b.addEventListener("click", () => {
+        state.ovReg = b.dataset.reg;
+        renderOverview();
+      });
+    });
+
+    // Aggregate KPIs for active registry filter
+    let k = meta.totals;
+    if (regFilter !== "All") {
+      const rObj = lb.registries.find((x) => x.name === regFilter);
+      k = {
+        projects: rObj.projects,
+        issued: rObj.issued,
+        retired: rObj.retired,
+        remaining: rObj.remaining,
+        retirementRate: rObj.issued ? ((rObj.retired / rObj.issued) * 100).toFixed(1) : 0,
+        countries: lb.countries.filter((c) => c.byReg[regFilter] > 0).length,
+        removalIssued: rObj.removal || 0,
+      };
+      $("ov-filter-summary").textContent = `Filtered: ${regFilter} (${rObj.projects.toLocaleString()} projects)`;
+    } else {
+      $("ov-filter-summary").textContent = `All ${meta.totals.registries} registries · ${meta.totals.projects.toLocaleString()} projects`;
+    }
+
+    $("ov-kpis").innerHTML = [
+      ["Credits Issued", fmt(k.issued), "Total verified issuance"],
+      ["Credits Retired", fmt(k.retired), `${k.retirementRate}% lifetime retired`],
+      ["Credits Remaining", fmt(k.remaining), "Available market supply"],
+      ["Removal Credits", fmt(k.removalIssued), k.issued ? `${((k.removalIssued / k.issued) * 100).toFixed(1)}% of issued` : "0%"],
+      ["Total Projects", k.projects.toLocaleString(), regFilter === "All" ? `${meta.totals.corsiaProjects} CORSIA · ${meta.totals.arbProjects} ARB/WA` : `${regFilter} registry`],
+      ["Countries", k.countries, "Active project locations"],
+    ].map(([l, v, s]) => `<div class="kpi"><div class="kpi-label">${l}</div><div class="kpi-val">${v}</div><div class="kpi-sub">${s}</div></div>`).join("");
+
+    // Countries list
+    const countries = lb.countries
+      .map((c) => ({ name: c.name, val: regFilter === "All" ? c.issued : (c.byReg[regFilter] || 0), total: k.issued }))
+      .filter((c) => c.val > 0)
+      .sort((a, b) => b.val - a.val);
+    const maxC = countries[0]?.val || 1;
+    $("ov-countries").innerHTML = countries.slice(0, 25).map((c) => {
+      const pct = c.total ? ((c.val / c.total) * 100).toFixed(1) : "0";
+      return `<div class="rank-row" data-country="${esc(c.name)}">
+        <div class="rank-top"><span>${esc(c.name)}</span><span>${fmt(c.val)} <small style="color:var(--text-soft);font-weight:500;">(${pct}%)</small></span></div>
+        <div class="rank-track"><div class="rank-fill" style="width:${(c.val / maxC) * 100}%"></div></div>
+      </div>`;
+    }).join("");
+    $("ov-countries").querySelectorAll(".rank-row").forEach((row) => {
+      row.addEventListener("click", () => jumpToCountry(row.dataset.country));
+    });
+
+    // World Map
+    const mapChart = getChart("chart-map");
+    if (mapChart && echarts.getMap("world")) {
+      const mapData = countries.map((c) => ({ name: COUNTRY_ALIASES[c.name] || c.name, rawName: c.name, value: c.val }));
+      mapChart.setOption({
+        backgroundColor: "transparent",
+        tooltip: {
+          trigger: "item",
+          formatter: (p) => `<strong>${esc(p.data?.rawName || p.name)}</strong><br/>Credits Issued: <strong>${p.value ? fmt(p.value) : "0"}</strong>`,
+        },
+        visualMap: {
+          min: 0, max: maxC * 0.55, left: "left", bottom: 10,
+          text: ["High", "Low"], calculable: true,
+          inRange: { color: isDark() ? ["#1b2622", "#5c4d0f", "#d4a017", "#ffcd05"] : ["#e9f0ec", "#fde68a", "#f5c518", "#ca8a04"] },
+          textStyle: { color: chartTextColor(), fontSize: 11 },
+        },
+        series: [{
+          type: "map", map: "world", roam: true, scaleLimit: { min: 1, max: 6 },
+          emphasis: { itemStyle: { areaColor: "#ffcd05" }, label: { show: false } },
+          itemStyle: { areaColor: isDark() ? "#1b2622" : "#e9f0ec", borderColor: isDark() ? "#2e3d37" : "#cdd8d2" },
+          data: mapData,
+        }],
+      }, true);
+      mapChart.off("click");
+      mapChart.on("click", (params) => {
+        if (params.data?.rawName) jumpToCountry(params.data.rawName);
+      });
+    }
+
+    // Annual Trend
+    const trendChart = getChart("chart-trend");
+    const years = meta.years;
+    const issuedSeries = regFilter === "All"
+      ? meta.annual.issuedByVintage
+      : years.map((y) => (lb.registries.find((r) => r.name === regFilter)?.byYear?.[y] || 0));
+    trendChart.setOption({
+      backgroundColor: "transparent",
+      tooltip: { trigger: "axis", valueFormatter: (v) => fmt(v) },
+      legend: { top: 0, textStyle: { color: chartTextColor() } },
+      grid: { left: 48, right: 16, top: 36, bottom: 28 },
+      xAxis: { type: "category", data: years, axisLabel: { color: chartTextColor() }, axisLine: { lineStyle: { color: chartGridColor() } } },
+      yAxis: { type: "value", axisLabel: { color: chartTextColor(), formatter: (v) => fmt(v) }, splitLine: { lineStyle: { color: chartGridColor() } } },
+      series: [
+        { name: "Issued (by Vintage)", type: "bar", data: issuedSeries, itemStyle: { color: "#ffcd05", borderRadius: [3, 3, 0, 0] } },
+        ...(regFilter === "All" ? [{ name: "Retired (by Year)", type: "line", smooth: true, data: meta.annual.retiredByYear, itemStyle: { color: "#0f766e" }, lineStyle: { width: 2.5 } }] : []),
+      ],
+    }, true);
+
+    // Registry Share
+    const regChart = getChart("chart-reg");
+    regChart.setOption({
+      backgroundColor: "transparent",
+      tooltip: { trigger: "item", formatter: (p) => `<strong>${esc(p.name)}</strong><br/>${fmt(p.value)} credits (${p.percent}%)` },
+      legend: { bottom: 0, textStyle: { color: chartTextColor() } },
+      series: [{
+        type: "pie", radius: ["44%", "70%"], center: ["50%", "44%"],
+        itemStyle: { borderRadius: 6, borderColor: isDark() ? "#141c19" : "#fff", borderWidth: 2 },
+        label: { show: true, color: chartTextColor(), formatter: "{b}\n{d}%", fontSize: 11.5 },
+        data: lb.registries.map((r) => ({ name: r.name, value: r.issued, itemStyle: { color: REG_COLORS[r.name] || "#64748b" } })),
+      }],
+    }, true);
+
+    // Scope Breakdown
+    const scopeChart = getChart("chart-scope");
+    const scopes = lb.scopes
+      .map((s) => ({ name: s.name, val: regFilter === "All" ? s.issued : (s.byReg[regFilter] || 0) }))
+      .filter((s) => s.val > 0)
+      .sort((a, b) => a.val - b.val);
+    scopeChart.setOption({
+      backgroundColor: "transparent",
+      tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, valueFormatter: (v) => fmt(v) },
+      grid: { left: 165, right: 24, top: 10, bottom: 24 },
+      xAxis: { type: "value", axisLabel: { color: chartTextColor(), formatter: (v) => fmt(v) }, splitLine: { lineStyle: { color: chartGridColor() } } },
+      yAxis: { type: "category", data: scopes.map((s) => s.name), axisLabel: { color: chartTextColor(), fontSize: 11.5 } },
+      series: [{ type: "bar", data: scopes.map((s) => s.val), itemStyle: { color: "#ffcd05", borderRadius: [0, 4, 4, 0] } }],
+    }, true);
+
+    // Reduction vs Removal
+    const rrChart = getChart("chart-rr");
+    const remVal = k.removalIssued;
+    const redVal = Math.max(0, k.issued - remVal);
+    rrChart.setOption({
+      backgroundColor: "transparent",
+      tooltip: { trigger: "item", formatter: (p) => `<strong>${p.name}</strong><br/>${fmt(p.value)} (${p.percent}%)` },
+      legend: { bottom: 0, textStyle: { color: chartTextColor() } },
+      series: [{
+        type: "pie", radius: ["48%", "72%"], center: ["50%", "44%"],
+        data: [
+          { name: "Emissions Reduction", value: redVal, itemStyle: { color: "#334155" } },
+          { name: "Carbon Removal", value: remVal, itemStyle: { color: "#0f766e" } },
+        ],
+        label: { color: chartTextColor(), formatter: "{b}\n{d}%", fontSize: 11.5 },
+      }],
+    }, true);
+  }
+
+  function jumpToCountry(country) {
+    $("p-country").value = country;
+    state.page = 1;
+    switchTab("projects");
+  }
+
+  // ============ PROJECTS EXPLORER ============
+  function getFilteredProjects() {
+    const q = $("p-search").value.trim().toLowerCase();
+    const reg = $("p-reg").value;
+    const country = $("p-country").value;
+    const scope = $("p-scope").value;
+    const rr = $("p-rr").value;
+    const status = $("p-status").value;
+    const d = state.meta.dicts;
+
+    const res = state.projects.filter((p) => {
+      if (reg && d.reg[p[2]] !== reg) return false;
+      if (country && d.country[p[8]] !== country) return false;
+      if (scope && d.scope[p[4]] !== scope) return false;
+      if (rr && d.rr[p[6]] !== rr) return false;
+      if (status && d.status[p[3]] !== status) return false;
+      if (state.corsia && !(p[19] & 2)) return false;
+      if (state.arb && !(p[19] & 1)) return false;
+      if (q) {
+        const hay = `${p[0]} ${p[1]} ${d.country[p[8]]} ${d.dev[p[9]]} ${d.ver[p[10]]} ${d.meth[p[11]]} ${d.type[p[5]]}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const key = state.sortKey;
+    const dir = state.sortDir;
+    res.sort((a, b) => {
+      const va = pField(a, key), vb = pField(b, key);
+      if (typeof va === "number" && typeof vb === "number") return (va - vb) * dir;
+      return String(va).localeCompare(String(vb)) * dir;
+    });
+    return res;
+  }
+
+  function renderProjects() {
+    const list = getFilteredProjects();
+    const total = list.length;
+    const pages = Math.max(1, Math.ceil(total / state.pageSize));
+    if (state.page > pages) state.page = pages;
+    const start = (state.page - 1) * state.pageSize;
+    const slice = list.slice(start, start + state.pageSize);
+    const d = state.meta.dicts;
+
+    $("p-count").textContent = `${total.toLocaleString()} projects`;
+    $("p-page-info").textContent = total ? `Showing ${(start + 1).toLocaleString()}–${Math.min(start + state.pageSize, total).toLocaleString()} of ${total.toLocaleString()} (Page ${state.page}/${pages})` : "No matching projects";
+    $("p-prev").disabled = state.page <= 1;
+    $("p-next").disabled = state.page >= pages;
+
+    $("p-tbody").innerHTML = slice.map((p) => {
+      const reg = d.reg[p[2]];
+      const retPct = p[12] > 0 ? Math.min(100, (p[13] / p[12]) * 100) : 0;
+      return `<tr data-id="${esc(p[0])}">
+        <td><span class="reg-tag ${regClass(reg)}">${esc(reg)}</span></td>
+        <td style="font-family:monospace;font-size:12px;">${esc(p[0])}</td>
+        <td class="proj-name" title="${esc(p[1])}">${esc(p[1])}</td>
+        <td>${esc(d.country[p[8]])}</td>
+        <td style="max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(d.type[p[5]])}</td>
+        <td>${esc(d.rr[p[6]])}</td>
+        <td class="num">${fmt(p[12])}</td>
+        <td class="num">${fmt(p[13])}</td>
+        <td class="num">${fmt(p[14])}</td>
+        <td class="num"><div class="ret-bar-wrap"><span>${retPct.toFixed(0)}%</span><div class="ret-mini"><i style="width:${retPct}%"></i></div></div></td>
+      </tr>`;
+    }).join("");
+
+    $("p-tbody").querySelectorAll("tr").forEach((tr) => {
+      tr.addEventListener("click", () => {
+        const p = state.projects.find((x) => x[0] === tr.dataset.id);
+        if (p) openDrawer(p);
+      });
+    });
+  }
+
+  function exportCsv() {
+    const list = getFilteredProjects();
+    const d = state.meta.dicts;
+    const header = ["Project ID", "Project Name", "Registry", "Status", "Scope", "Type", "Impact", "Country", "Developer", "Verifier", "Methodology", "Issued", "Retired", "Remaining", "Buffer Pool", "First Vintage", "Registry URL"];
+    const escCsv = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const rows = [header.join(",")];
+    for (const p of list.slice(0, 5000)) {
+      rows.push([p[0], p[1], d.reg[p[2]], d.status[p[3]], d.scope[p[4]], d.type[p[5]], d.rr[p[6]], d.country[p[8]], d.dev[p[9]], d.ver[p[10]], d.meth[p[11]], p[12], p[13], p[14], p[15], p[18], p[21]].map(escCsv).join(","));
+    }
+    const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `cmn-carbon-tracker-export-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+  }
+
+  // ============ DRAWER ============
+  function openDrawer(p) {
+    const d = state.meta.dicts;
+    const reg = d.reg[p[2]];
+    const flags = p[19];
+    const retPct = p[12] > 0 ? ((p[13] / p[12]) * 100).toFixed(1) : "0.0";
+
+    $("d-badges").innerHTML = `<span class="reg-tag ${regClass(reg)}">${esc(reg)}</span>`
+      + `<span class="pill-badge">${esc(d.status[p[3]])}</span>`
+      + (flags & 2 ? `<span class="pill-badge">CORSIA</span>` : "")
+      + (flags & 1 ? `<span class="pill-badge">ARB/WA</span>` : "");
+    $("d-title").textContent = p[1];
+    $("d-sub").textContent = `${p[0]} · ${d.country[p[8]]} · ${d.scope[p[4]]}`;
+
+    const metaHtml = [
+      ["Developer / Proponent", d.dev[p[9]]],
+      ["Verifier (VVB)", d.ver[p[10]]],
+      ["Project Type", d.type[p[5]]],
+      ["Climate Impact", d.rr[p[6]]],
+      ["First Vintage", p[18] || "—"],
+      ["Registered", p[20] || "—"],
+      ["Buffer Pool", fmt(p[15])],
+      ["Reversals Covered", fmt(p[16])],
+    ].map(([l, v]) => `<div><div class="d-meta-label">${l}</div><div style="font-weight:600;margin-top:2px;">${esc(v)}</div></div>`).join("");
+
+    $("drawer-body").innerHTML = `
+      <div class="drawer-kpis">
+        <div class="d-kpi"><div class="d-meta-label">Credits Issued</div><div style="font-size:20px;font-weight:800;margin-top:3px;">${fmt(p[12])}</div></div>
+        <div class="d-kpi"><div class="d-meta-label">Credits Retired</div><div style="font-size:20px;font-weight:800;margin-top:3px;">${fmt(p[13])} <span style="font-size:12px;color:var(--text-muted);font-weight:600;">(${retPct}%)</span></div></div>
+        <div class="d-kpi"><div class="d-meta-label">Remaining Supply</div><div style="font-size:20px;font-weight:800;margin-top:3px;">${fmt(p[14])}</div></div>
+        <div class="d-kpi"><div class="d-meta-label">Buffer Deposits</div><div style="font-size:20px;font-weight:800;margin-top:3px;">${fmt(p[15])}</div></div>
+      </div>
+      <div style="font-size:13px;font-weight:700;margin:8px 0 6px;">Credits by Vintage Year</div>
+      <div id="d-chart" style="width:100%;height:220px;margin-bottom:14px;"></div>
+      <div class="d-meta-grid">${metaHtml}</div>
+      <div style="margin-top:12px;"><div class="d-meta-label">Methodology / Protocol</div><div style="font-size:13px;margin-top:3px;line-height:1.5;">${esc(d.meth[p[11]])}</div></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;">
+        ${p[21] ? `<a class="btn-gold" href="${esc(p[21])}" target="_blank" rel="noopener noreferrer">Open Official Registry &rarr;</a>` : ""}
+        <a class="icon-btn" href="https://carbonmarketnetwork.com/category/registries-standards/" target="_top">Registry Guide</a>
+      </div>`;
+
+    $("drawer-backdrop").classList.add("open");
+    $("drawer").classList.add("open");
+
+    setTimeout(() => {
+      const dc = echarts.init($("d-chart"));
+      const vs = p[22] || [];
+      if (vs.length) {
+        dc.setOption({
+          backgroundColor: "transparent",
+          tooltip: { trigger: "axis", valueFormatter: (v) => fmt(v) },
+          grid: { left: 46, right: 12, top: 14, bottom: 26 },
+          xAxis: { type: "category", data: vs.map((x) => x[0]), axisLabel: { color: chartTextColor(), fontSize: 11 } },
+          yAxis: { type: "value", axisLabel: { color: chartTextColor(), formatter: (v) => fmt(v), fontSize: 11 }, splitLine: { lineStyle: { color: chartGridColor() } } },
+          series: [
+            { name: "Issued", type: "bar", data: vs.map((x) => x[1]), itemStyle: { color: "#ffcd05" } },
+            { name: "Retired", type: "bar", data: vs.map((x) => x[2]), itemStyle: { color: "#0f766e" } },
+          ],
+        });
+      } else {
+        $("d-chart").innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--text-muted);font-size:13px;">No vintage-level issuance data recorded yet.</div>`;
+      }
+    }, 40);
+  }
+  const closeDrawer = () => { $("drawer-backdrop").classList.remove("open"); $("drawer").classList.remove("open"); };
+  $("drawer-close").addEventListener("click", closeDrawer);
+  $("drawer-backdrop").addEventListener("click", closeDrawer);
+
+  // ============ COMPARE ============
+  function populateCompareOptions() {
+    const mode = $("cmp-mode").value;
+    const list = mode === "country" ? state.lb.countries.map((c) => c.name) : state.lb.registries.map((r) => r.name);
+    const opts = list.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+    $("cmp-a").innerHTML = opts;
+    $("cmp-b").innerHTML = opts;
+    if (mode === "country") {
+      $("cmp-a").value = list.includes("India") ? "India" : list[0];
+      $("cmp-b").value = list.includes("United States") ? "United States" : list[1];
+    } else {
+      $("cmp-a").value = list.includes("Verra") ? "Verra" : list[0];
+      $("cmp-b").value = list.includes("Gold Standard") ? "Gold Standard" : list[1];
+    }
+  }
+
+  function renderCompare() {
+    const mode = $("cmp-mode").value;
+    const src = mode === "country" ? state.lb.countries : state.lb.registries;
+    const a = src.find((x) => x.name === $("cmp-a").value) || src[0];
+    const b = src.find((x) => x.name === $("cmp-b").value) || src[1];
+    if (!a || !b) return;
+
+    const card = (x, accent) => {
+      const rr = x.issued ? ((x.retired / x.issued) * 100).toFixed(1) : "0.0";
+      const remPct = x.issued ? ((x.removal / x.issued) * 100).toFixed(1) : "0.0";
+      return `<div class="cmp-box" style="border-top:4px solid ${accent};">
+        <h3 style="margin:0 0 12px;font-size:18px;">${esc(x.name)}</h3>
+        <div class="cmp-stat"><span>Total Projects</span><strong>${x.projects.toLocaleString()}</strong></div>
+        <div class="cmp-stat"><span>Credits Issued</span><strong>${fmt(x.issued)}</strong></div>
+        <div class="cmp-stat"><span>Credits Retired</span><strong>${fmt(x.retired)} (${rr}%)</strong></div>
+        <div class="cmp-stat"><span>Remaining Supply</span><strong>${fmt(x.remaining)}</strong></div>
+        <div class="cmp-stat"><span>Removal Share</span><strong>${fmt(x.removal)} (${remPct}%)</strong></div>
+        ${x.emissionsMt ? `<div class="cmp-stat"><span>National CO₂ (${x.emissionsYear})</span><strong>${x.emissionsMt.toLocaleString()} Mt</strong></div>` : ""}
+      </div>`;
+    };
+    $("cmp-cards").innerHTML = card(a, "#ffcd05") + card(b, "#0f766e");
+
+    const cc = getChart("chart-compare");
+    const years = state.meta.years;
+    cc.setOption({
+      backgroundColor: "transparent",
+      tooltip: { trigger: "axis", valueFormatter: (v) => fmt(v) },
+      legend: { top: 0, textStyle: { color: chartTextColor() } },
+      grid: { left: 48, right: 16, top: 36, bottom: 28 },
+      xAxis: { type: "category", data: years, axisLabel: { color: chartTextColor() } },
+      yAxis: { type: "value", axisLabel: { color: chartTextColor(), formatter: (v) => fmt(v) }, splitLine: { lineStyle: { color: chartGridColor() } } },
+      series: [
+        { name: a.name, type: "line", smooth: true, data: years.map((y) => a.byYear?.[y] || 0), itemStyle: { color: "#d4a017" }, lineStyle: { width: 3 } },
+        { name: b.name, type: "line", smooth: true, data: years.map((y) => b.byYear?.[y] || 0), itemStyle: { color: "#0f766e" }, lineStyle: { width: 3 } },
+      ],
+    }, true);
+  }
+
+  // ============ LEADERBOARDS ============
+  function renderLeaderboards() {
+    const q = $("lb-search").value.trim().toLowerCase();
+    const list = (state.lbMode === "developers" ? state.lb.developers : state.lb.verifiers)
+      .filter((x) => !q || x.name.toLowerCase().includes(q));
+
+    $("lb-tbody").innerHTML = list.map((x, idx) => {
+      const rr = x.issued ? ((x.retired / x.issued) * 100).toFixed(1) : "0.0";
+      return `<tr data-org="${esc(x.name)}">
+        <td style="color:var(--text-soft);font-weight:700;">${idx + 1}</td>
+        <td style="font-weight:600;">${esc(x.name)}</td>
+        <td class="num">${x.projects.toLocaleString()}</td>
+        <td class="num">${fmt(x.issued)}</td>
+        <td class="num">${fmt(x.retired)}</td>
+        <td class="num">${fmt(x.remaining)}</td>
+        <td class="num">${rr}%</td>
+      </tr>`;
+    }).join("");
+
+    $("lb-tbody").querySelectorAll("tr").forEach((tr) => {
+      tr.addEventListener("click", () => {
+        $("p-search").value = tr.dataset.org;
+        state.page = 1;
+        switchTab("projects");
+      });
+    });
+  }
+
+  // ============ INIT ============
+  async function init() {
+    const [meta, lb, projects, topo] = await Promise.all([
+      fetch(DATA_BASE + "meta.json").then((r) => r.json()),
+      fetch(DATA_BASE + "leaderboards.json").then((r) => r.json()),
+      fetch(DATA_BASE + "projects.json").then((r) => r.json()),
+      fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json").then((r) => r.json()).catch(() => null),
+    ]);
+
+    state.meta = meta;
+    state.lb = lb;
+    state.projects = projects;
+
+    if (topo && window.topojson) {
+      const worldGeo = topojson.feature(topo, topo.objects.countries);
+      echarts.registerMap("world", worldGeo);
+    }
+
+    $("meta-badge").innerHTML = `<span class="pill-dot"></span><span>${meta.version} &middot; ${meta.totals.registries} Registries &middot; ${meta.totals.projects.toLocaleString()} Projects</span>`;
+    $("meth-meta").textContent = `Dataset release: ${meta.version} · Last built: ${meta.generatedAt.slice(0, 10)} · ${meta.totals.projects.toLocaleString()} projects across ${meta.totals.countries} countries/territories.`;
+
+    // Populate dropdowns
+    const fill = (id, arr) => {
+      const el = $(id);
+      el.innerHTML += arr.map((v) => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+    };
+    fill("map-country-jump", lb.countries.map((c) => c.name));
+    fill("p-reg", lb.registries.map((r) => r.name));
+    fill("p-country", lb.countries.map((c) => c.name));
+    fill("p-scope", lb.scopes.map((s) => s.name));
+    fill("p-status", [...meta.dicts.status].sort());
+
+    $("map-country-jump").addEventListener("change", (e) => { if (e.target.value) jumpToCountry(e.target.value); });
+
+    // Project filters
+    ["p-search", "p-reg", "p-country", "p-scope", "p-rr", "p-status"].forEach((id) => {
+      $(id).addEventListener("input", () => { state.page = 1; renderProjects(); });
+      $(id).addEventListener("change", () => { state.page = 1; renderProjects(); });
+    });
+    $("chip-corsia").addEventListener("click", (e) => { state.corsia = !state.corsia; e.target.classList.toggle("active", state.corsia); state.page = 1; renderProjects(); });
+    $("chip-arb").addEventListener("click", (e) => { state.arb = !state.arb; e.target.classList.toggle("active", state.arb); state.page = 1; renderProjects(); });
+    $("p-reset").addEventListener("click", () => {
+      ["p-search", "p-reg", "p-country", "p-scope", "p-rr", "p-status"].forEach((id) => { $(id).value = ""; });
+      state.corsia = false; state.arb = false;
+      $("chip-corsia").classList.remove("active"); $("chip-arb").classList.remove("active");
+      state.page = 1; renderProjects();
+    });
+    $("p-export").addEventListener("click", exportCsv);
+    $("p-prev").addEventListener("click", () => { if (state.page > 1) { state.page--; renderProjects(); } });
+    $("p-next").addEventListener("click", () => { state.page++; renderProjects(); });
+
+    document.querySelectorAll("thead th[data-sort]").forEach((th) => {
+      th.addEventListener("click", () => {
+        const k = th.dataset.sort;
+        if (state.sortKey === k) state.sortDir *= -1;
+        else { state.sortKey = k; state.sortDir = ["issued", "retired", "remaining", "retRate"].includes(k) ? -1 : 1; }
+        renderProjects();
+      });
+    });
+
+    // Compare
+    populateCompareOptions();
+    $("cmp-mode").addEventListener("change", () => { populateCompareOptions(); renderCompare(); });
+    $("cmp-a").addEventListener("change", renderCompare);
+    $("cmp-b").addEventListener("change", renderCompare);
+
+    // Leaderboards
+    $("lb-dev-btn").addEventListener("click", () => { state.lbMode = "developers"; $("lb-dev-btn").classList.add("active"); $("lb-ver-btn").classList.remove("active"); renderLeaderboards(); });
+    $("lb-ver-btn").addEventListener("click", () => { state.lbMode = "verifiers"; $("lb-ver-btn").classList.add("active"); $("lb-dev-btn").classList.remove("active"); renderLeaderboards(); });
+    $("lb-search").addEventListener("input", renderLeaderboards);
+
+    renderOverview();
+    $("loader").style.display = "none";
+  }
+
+  init().catch((err) => {
+    $("loader").innerHTML = `<div style="color:#b91c1c;font-weight:700;">Failed to load tracker data</div><div style="font-size:13px;color:var(--text-muted);">${esc(err.message)}</div>`;
+  });
+})();
+</script>
+</body>
+</html>
